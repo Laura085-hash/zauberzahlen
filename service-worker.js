@@ -1,7 +1,7 @@
 // Service worker per uso offline + aggiornamenti automatici.
 // Strategia: NETWORK-FIRST (online = sempre l'ultima versione),
 // con fallback alla cache quando si è offline.
-const CACHE = 'zauberzahlen-v17';
+const CACHE = 'zauberzahlen-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -41,6 +41,7 @@ const ASSETS = [
   './js/games/grammar.js',
   './js/games/herbst.js',
   './js/games/wege.js',
+  './js/games/wald.js',
   './js/sync.js',
   './js/cloud.js',
   './js/parent.js',

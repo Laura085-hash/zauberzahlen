@@ -11,6 +11,7 @@
     { key: "secHerbst", ids: ["herbst"],  until: "2026-11-02" },   // Wörtchenprüfung «Herbst» (Herr Beric)
     { key: "secGeo",    ids: ["maps"],    until: "2026-10-20" },   // Geografie-Test (vorbei)
     { key: "secWege",   ids: ["wegeplus", "wegeminus"], until: "2026-11-09" },   // Mathe-Test Plus/Minus bis 100 (Zahlenbuch S. 38-43)
+    { key: "secWald",   ids: ["wald"], until: "2026-11-20" },   // NMG-Prüfung «Wald» (Herr Beric)
     { key: "sec20",   ids: ["subitizing", "fives", "bonds", "addition", "subtraction"] },
     { key: "sec100",  ids: ["tens", "hundred", "neighbours", "numberline", "patterns", "wall", "triangle"] },
     { key: "secCalc", ids: ["plus100", "minus100", "complete", "always100", "double", "francs", "times", "compare"] },
@@ -281,7 +282,7 @@
   // Il tutor (stella.html, stesso dominio) si apre in un riquadro SOPRA il gioco: l'esercizio resta com'è
   // e Joy ci torna con un tocco. Stella riceve l'esercizio in corso (window.MM_STELLA_TASK); a Joy non viene
   // mostrato, perché in certi giochi è la soluzione stessa (la parola da scrivere).
-  var STELLA_SUBJECT = { diktat: "deutsch", words: "deutsch", diktatfull: "deutsch", herbst: "deutsch", grammar: "other", maps: "other" };
+  var STELLA_SUBJECT = { diktat: "deutsch", words: "deutsch", diktatfull: "deutsch", herbst: "deutsch", grammar: "other", maps: "other", wald: "other" };
   function openStella(task) {
     MM.audio.stop();
     window.MM_STELLA_TASK = task;
