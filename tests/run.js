@@ -307,7 +307,7 @@ function genChecks() {
         assert.ok(r.q && r.q.indexOf("{") < 0 && r.q.indexOf("undefined") < 0, "wald q " + r.q);
         var low = function (x) { return String(x).toLowerCase(); };
         if (r.kind === "order") {
-          assert.ok(r.items.length >= 4 && r.hints.length === r.items.length - 1 && new Set(r.items).size === r.items.length, "wald order " + r.q);
+          assert.ok(r.items.length >= 3 && r.hints.length === r.items.length - 1 && new Set(r.items).size === r.items.length, "wald order " + r.q);
           r.hints.forEach(function (h, j) {
             var name = low(r.items[j]).replace(/^\S+ /, "").replace(/\.$/, "");
             assert.ok(h.length > 8 && (name.length < 4 || low(h).indexOf(name) < 0), "wald order hint reveals: " + name + " / " + h);

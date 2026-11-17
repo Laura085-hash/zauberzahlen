@@ -4,10 +4,11 @@
      kette   Nahrungskette Pflanze → Raupe → Vogel → Fuchs            (foglio "Die Nahrungskette")
      jahr    Wald nelle 4 stagioni, come si adattano piante e animali  (foglio "Jahreszeiten im Wald")
      laub    Laubbaum / Nadelbaum: tabella + 12 alberi svizzeri        (foglio "Laubbaum oder Nadelbaum")
-     stock   Stockwerke des Waldes e chi ci abita                      (foglio NON fotografato: nomi standard)
-     baum    Teile eines Baumes (disegno da etichettare)               (foglio NON fotografato)
-     ameise  Entwicklung der Waldameise: Ei → Larve → Puppe → Ameise   (foglio NON fotografato)
-     fakten  fatti sugli animali (Tierdomino)                          (foglio NON fotografato: fatti generali)
+     stock   Stockwerke des Waldes e chi ci abita   (fogli "Die Stockwerke des Waldes (1)" e "Schichten des Waldes genauer":
+             Baum-, Strauch-, Kraut-, Boden-, Wurzelschicht; i due fogli si contraddicono su Fuchs/Wildschwein/Schnecke/Farn -> NON chiederli)
+     baum    Teile eines Baumes: solo Krone, Stamm, Wurzeln (foglio fotografato 17.11; Ast/Zweig/Blatt/Rinde solo dal livello 3)
+     ameise  Entwicklung der Waldameise: Ei → Larve → Puppe → Ameise (foglio fotografato 17.11: 4 frasi C-A-D-B)
+     fakten  fatti sugli animali (Tierdomino)       (foglio fotografato 17.11: 10 coppie animale-frase)
      regeln  Verhaltensregeln im Wald                                  (nessun foglio, dice l'avviso)
      tiere   riconoscere gli animali del bosco
      papier  "Vom Baum zum Papier" + richtig/falsch                    (foglio fotografato)
@@ -125,43 +126,56 @@
   ];
 
   /* ---------- 3: Stockwerke des Waldes ---------- */
-  var LAYERS = ["Wurzelschicht", "Moosschicht", "Krautschicht", "Strauchschicht", "Baumschicht"];
+  // Nomi e abitanti dal foglio "Schichten des Waldes genauer". Solo abitanti su cui i due fogli sono d'accordo.
+  var LAYERS = ["Wurzelschicht", "Bodenschicht", "Krautschicht", "Strauchschicht", "Baumschicht"];
+  // [emoji, nome all'accusativo, piano, aiuto, piani da non proporre come scelta sbagliata]
   var WHO = [
     ["🪱", "den Regenwurm", 0, "Er lebt unter der Erde, im Dunkeln."],
     ["🐾", "den Maulwurf", 0, "Er gräbt Gänge unter der Erde."],
-    ["🐜", "die Ameise", 1, "Sie krabbelt direkt auf dem Waldboden, zwischen altem Laub."],
-    ["🐌", "die Schnecke", 1, "Sie kriecht langsam direkt auf dem feuchten Waldboden."],
-    ["🍄", "den Pilz", 1, "Er wächst direkt auf dem Waldboden."],
-    ["🌿", "den Farn", 2, "Er wächst ein Stück in die Höhe, hat aber kein Holz. Etwa so hoch wie deine Knie."],
-    ["🌼", "die Blumen und Gräser", 2, "Sie wachsen ein Stück in die Höhe, haben aber kein Holz. Etwa so hoch wie deine Knie."],
-    ["🌰", "den Haselstrauch", 3, "Das ist ein Busch: grösser als ein Kind, aber kleiner als ein Baum."],
-    ["🫐", "die Brombeeren", 3, "Sie wachsen an einem Busch: grösser als ein Kind, aber kleiner als ein Baum."],
+    ["🐭", "die Wühlmaus", 0, "Hör auf den Namen: Sie wühlt Gänge unter der Erde."],
+    ["🦔", "den Igel", 1, "Er läuft unten durch das alte Laub und kann nicht klettern."],
+    ["🐜", "die Ameisen", 1, "Sie krabbeln unten zwischen altem Laub und bauen dort ihren Haufen."],
+    ["🍄", "die Pilze und das Moos", 1, "Sie wachsen ganz unten, aber noch über der Erde."],
+    ["🦌", "das Reh", 2, "Es steht zwischen Gräsern und Kräutern und frisst sie.", [3]],
+    ["🦗", "die Heuschrecke", 2, "Sie hüpft zwischen Gräsern und Kräutern.", [3]],
+    ["🐦", "das Rotkehlchen", 3, "Es sitzt gern in den Büschen: höher als ein Kind, aber tiefer als die Kronen.", [4]],
+    ["🐭", "die Haselmaus", 3, "Sie klettert in den Büschen, wo die Haselnüsse wachsen.", [2]],
     ["🐿️", "das Eichhörnchen", 4, "Es turnt ganz hoch oben in den Kronen."],
     ["🦉", "die Eule", 4, "Sie sitzt ganz hoch oben auf einem Ast."],
     ["🐦", "den Specht", 4, "Er klopft ganz hoch oben am Stamm."]
   ];
   function layerQ(lv, q, i, hint) { return T(lv, q, LAYERS[i], LAYERS.filter(function (x, j) { return j !== i; }), hint); }
   var STOCK = [
-    ORD(1, "Baue den Wald von unten nach oben.", ["🪱 Wurzelschicht", "🍄 Moosschicht", "🌼 Krautschicht", "🌿 Strauchschicht", "🌳 Baumschicht"], [
+    ORD(1, "Baue den Wald von unten nach oben.", ["🪱 Wurzelschicht", "🍄 Bodenschicht", "🌼 Krautschicht", "🌿 Strauchschicht", "🌳 Baumschicht"], [
       "Ganz unten, unter der Erde: Wie heisst der Teil vom Baum, der dort wächst?",
-      "Direkt auf dem Boden wächst etwas Weiches, Grünes wie ein Teppich.",
-      "Jetzt kommen Blumen, Gräser und Farne. Sie sind noch niedrig – etwa so hoch wie deine Knie.",
-      "Jetzt kommen die Büsche, zum Beispiel mit Haselnüssen oder Brombeeren."]),
+      "Jetzt bist du über der Erde. Worauf stehst du im Wald? Dort wachsen Moos und Pilze.",
+      "Jetzt kommen Gräser und Kräuter. Sie sind noch niedrig – etwa so hoch wie deine Knie.",
+      "Jetzt kommen die Büsche. Ein anderes Wort für Busch beginnt mit Str…"]),
     { lv: 1, f: function () {
-      var w = pick(WHO);
+      var w = pick(WHO), no = w[4] || [];
       return { kind: "text", pic: w[0], q: "In welchem Stockwerk findest du " + w[1] + "?", ans: LAYERS[w[2]],
-               opts: [LAYERS[w[2]]].concat(LAYERS.filter(function (x, j) { return j !== w[2]; })), hint: w[3] };
+               opts: [LAYERS[w[2]]].concat(LAYERS.filter(function (x, j) { return j !== w[2] && no.indexOf(j) < 0; })), hint: w[3] };
     } },
-    layerQ(2, "Welches Stockwerk ist ganz oben?", 4, "Dort sind die Kronen mit den Ästen und Blättern."),
+    T(1, "Der Wald ist wie ein …", "Haus", ["Berg", "Fluss", "Garten"], "Der Wald hat Stockwerke – wie etwas, in dem du wohnst."),
+    layerQ(2, "Welches Stockwerk ist ganz oben?", 4, "Dort sind die grossen Bäume mit ihren Kronen."),
     layerQ(2, "Welches Stockwerk ist unter der Erde?", 0, "Dort halten sich die Bäume fest und trinken Wasser."),
     layerQ(2, "Welches Stockwerk liegt zwischen Krautschicht und Baumschicht?", 3, "Dort wachsen die Büsche."),
-    layerQ(2, "Welches Stockwerk liegt direkt auf dem Boden?", 1, "Dort wächst ein weicher grüner Teppich, und dort stehen die Pilze."),
-    T(2, "Wer wohnt in der Baumschicht?", "der Specht", ["der Regenwurm", "die Schnecke", "der Maulwurf"], "Wer kann fliegen oder klettert bis ganz hinauf?"),
+    layerQ(2, "In welchem Stockwerk wachsen Moos und Pilze?", 1, "Sie wachsen ganz unten, aber noch über der Erde."),
+    layerQ(2, "Welches Stockwerk liegt direkt über der Wurzelschicht?", 1, "Du kommst aus der Erde heraus. Worauf stehst du jetzt?"),
+    T(2, "Wer wohnt in der Baumschicht?", "der Specht", ["der Regenwurm", "der Igel", "der Maulwurf"], "Wer kann fliegen oder klettert bis ganz hinauf?"),
     T(2, "Wer wohnt in der Wurzelschicht?", "der Regenwurm", ["die Eule", "das Eichhörnchen", "der Specht"], "Wer lebt unter der Erde und kann nicht fliegen?"),
-    T(3, "Wie viele Stockwerke hat der Wald?", "5", ["2", "3", "10"], "Zähl sie von unten nach oben an deinen Fingern: unter der Erde, am Boden, kniehoch, Büsche, Kronen.")
+    T(2, "Wer wohnt in der Strauchschicht?", "das Rotkehlchen", ["der Maulwurf", "der Regenwurm", "der Igel"], "Ein kleiner Vogel mit roter Brust. Er sitzt gern im Busch."),
+    T(2, "Wer wohnt in der Bodenschicht?", "der Igel", ["der Specht", "das Eichhörnchen", "der Maulwurf"], "Er hat Stacheln und schnüffelt unten durch das Laub."),
+    T(2, "Wer wohnt in der Krautschicht?", "die Heuschrecke", ["der Maulwurf", "der Specht", "die Eule"], "Sie ist grün und hüpft weit zwischen den Gräsern."),
+    T(3, "Welche drei Tiere wohnen in der Wurzelschicht?", "Maulwurf, Wühlmaus und Regenwurm", ["Eichhörnchen, Specht und Eule", "Rotkehlchen und Haselmaus", "Reh und Heuschrecke"],
+      "Welche Tiere graben und leben im Dunkeln unter der Erde?"),
+    T(3, "Welche drei Tiere wohnen in der Baumschicht?", "Eichhörnchen, Specht und Eule", ["Maulwurf, Wühlmaus und Regenwurm", "Rotkehlchen und Haselmaus", "Reh und Heuschrecke"],
+      "Welche Tiere können fliegen oder bis ganz nach oben klettern?")
   ];
 
   /* ---------- 4: Teile eines Baumes ---------- */
+  // Il foglio ha solo tre parti (Krone, Stamm, Wurzeln) con una frase ciascuna. Il resto solo dal livello 3.
+  var P3 = ["Wurzeln", "Stamm", "Krone"];
   var PARTS = ["Wurzeln", "Stamm", "Rinde", "Äste", "Zweige", "Blätter", "Krone"];
   var PART_HINT = {
     "Wurzeln": "Diesen Teil siehst du fast nie. Er ist unter der Erde.",
@@ -172,7 +186,7 @@
     "Blätter": "Im Herbst werden sie bunt und fallen ab.",
     "Krone": "Auch ein König trägt eine – ganz oben."
   };
-  function partQ(lv, q, p) { return T(lv, q, p, PARTS.filter(function (x) { return x !== p; }), PART_HINT[p]); }
+  function partQ(lv, q, p, list) { return T(lv, q, p, (list || PARTS).filter(function (x) { return x !== p; }), PART_HINT[p]); }
   // parti del disegno: nome, punto indicato, posizione del "?"
   var LABELS = {
     wurzeln: ["Wurzeln", [72, 212], [24, 232], "Diesen Teil siehst du fast nie. Er ist unter der Erde."],
@@ -182,59 +196,101 @@
     blatt: ["Blatt", [198, 50], [226, 20], "Es ist grün und flach. Im Herbst wird es bunt und fällt ab."],
     krone: ["Krone", [204, 96], [226, 128], "Alles zusammen, was oben am Baum ist. Auch ein König trägt eine."]
   };
-  var LABEL_NAMES = Object.keys(LABELS).map(function (k) { return LABELS[k][0]; });
-  var BAUM = [
-    { lv: 1, f: function () {
-      var k = pick(Object.keys(LABELS)), L = LABELS[k];
+  var SHEET_PARTS = ["wurzeln", "stamm", "krone"];
+  function labelQ(lv, keys) {
+    return { lv: lv, f: function () {
+      var k = pick(keys), L = LABELS[k];
       return { kind: "label", part: k, q: "Wie heisst dieser Teil vom Baum?", ans: L[0],
-               opts: [L[0]].concat(LABEL_NAMES.filter(function (x) { return x !== L[0]; })), hint: L[3] };
-    } },
-    partQ(1, "Sie halten den Baum im Boden fest und saugen Wasser auf.", "Wurzeln"),
-    partQ(1, "Er ist dick, aus Holz und trägt alles, was oben ist.", "Stamm"),
-    partQ(1, "Sie sind grün und fangen das Sonnenlicht ein.", "Blätter"),
-    partQ(2, "Sie ist die Haut vom Baum und schützt ihn.", "Rinde"),
-    partQ(2, "Äste, Zweige und Blätter zusammen heissen …", "Krone"),
-    partQ(2, "Sie wachsen aus dem Stamm und sind dick.", "Äste"),
-    partQ(2, "Sie sind dünn und wachsen an den Ästen.", "Zweige"),
-    ORD(2, "Das Wasser steigt im Baum nach oben. Wo ist es zuerst?", ["Wurzeln", "Stamm", "Ast", "Zweig", "Blatt"], [
+               opts: [L[0]].concat(keys.map(function (x) { return LABELS[x][0]; }).filter(function (x) { return x !== L[0]; })), hint: L[3] };
+    } };
+  }
+  var BAUM = [
+    labelQ(1, SHEET_PARTS),
+    partQ(1, "Sie nehmen Wasser auf und halten den Baum im Boden.", "Wurzeln", P3),
+    partQ(1, "Er ist rund und leitet das Wasser in die Krone.", "Stamm", ["Wurzeln", "Stamm", "Blätter"]),
+    partQ(1, "Sie besteht aus Ästen und Zweigen, an denen Blätter oder Nadeln sind.", "Krone", P3),
+    T(2, "Was machen die Wurzeln?", "Sie nehmen Wasser auf und halten den Baum im Boden.", ["Sie leiten das Wasser nach oben.", "Sie tragen die Blätter.", "Sie machen die Zapfen."],
+      "Sie sind unter der Erde. Was gibt es dort zu trinken? Und warum fällt der Baum im Wind nicht um?"),
+    T(2, "Was macht der Stamm?", "Er leitet das Wasser in die Krone.", ["Er hält den Baum im Boden.", "Er nimmt das Wasser aus der Erde auf.", "Er fällt im Herbst ab."],
+      "Das Wasser ist unten, die Blätter sind oben. Wer steht dazwischen?"),
+    T(2, "Woraus besteht die Krone?", "aus Ästen und Zweigen mit Blättern oder Nadeln", ["aus Wurzeln und Erde", "nur aus dem Stamm", "aus Moos und Pilzen"],
+      "Schau am Baum ganz nach oben. Was siehst du dort alles?"),
+    T(2, "Welche Form hat der Stamm?", "rund", ["eckig", "flach", "spitz"], "Stell dir vor, du umarmst einen Baum. Wie fühlt sich das an?"),
+    ORD(2, "Das Wasser steigt im Baum nach oben. Wo ist es zuerst?", ["Wurzeln", "Stamm", "Krone"], [
       "Das Wasser kommt aus dem Boden. Welcher Teil ist unter der Erde?",
-      "Jetzt steigt das Wasser im dicken Holz nach oben.",
-      "Vom dicken Holz geht es in einen Arm vom Baum.",
-      "Vom Arm geht es in einen dünnen Finger vom Baum."])
+      "Jetzt steigt das Wasser im dicken, runden Holz nach oben."]),
+    labelQ(3, Object.keys(LABELS)),
+    partQ(3, "Sie ist die Haut vom Baum und schützt ihn.", "Rinde"),
+    partQ(3, "Sie wachsen aus dem Stamm und sind dick.", "Äste"),
+    partQ(3, "Sie sind dünn und wachsen an den Ästen.", "Zweige")
   ];
 
   /* ---------- 5: Entwicklung der Waldameise ---------- */
+  // Foglio: 1 C Königin legt Eier · 2 A Larven schlüpfen · 3 D Larven verpuppen sich · 4 B junge Waldameisen schlüpfen
   var AMEISE = [
     ORD(1, "Wie wächst die Waldameise? Was kommt zuerst?", ["🥚 Ei", "🐛 Larve", "🫘 Puppe", "🐜 Ameise"], [
-      "Alles beginnt ganz klein, rund und weiss. Die Königin legt es.",
-      "Was schlüpft aus dem Ei? Es sieht aus wie ein kleiner weisser Wurm und hat immer Hunger.",
+      "Alles beginnt ganz klein und rund. Die Königin legt es.",
+      "Was schlüpft zuerst? Es ist weiss oder gelb und sieht aus wie ein kleiner Wurm.",
       "Jetzt spinnt sie sich ein und ruht. Innen verwandelt sie sich."]),
-    T(1, "Was schlüpft aus dem Ei der Ameise?", "die Larve", ["die Puppe", "die fertige Ameise", "die Königin"], "Es sieht aus wie ein kleiner weisser Wurm und wird gefüttert."),
-    T(1, "Was wird aus der Larve?", "die Puppe", ["das Ei", "die Raupe", "der Käfer"], "Sie spinnt sich ein und bewegt sich nicht mehr. Wie heisst diese Ruhezeit?"),
-    T(1, "Was schlüpft aus der Puppe?", "die fertige Ameise", ["die Larve", "das Ei", "ein Schmetterling"], "Die Verwandlung ist jetzt zu Ende. Das Tier hat sechs Beine."),
-    T(2, "Was fehlt?  Ei → ? → Puppe → Ameise", "Larve", ["Raupe", "Königin", "Käfer"], "Sie schlüpft aus dem Ei und sieht aus wie ein kleiner weisser Wurm."),
+    ORD(1, "Ordne die Sätze von deinem Blatt. Was passiert zuerst?", ["Die Königin legt sehr viele Eier ab.", "Aus den Eiern schlüpfen weisse oder gelbe Larven.",
+      "Nach wenigen Tagen verpuppen sich die Larven.", "Zwei Wochen später schlüpfen die jungen Waldameisen."], [
+      "Bild 1: Eine grosse Ameise und daneben kleine Kugeln. Wer ist die grosse Ameise?",
+      "Bild 2: Kleine Würmchen. Woraus sind sie gekommen?",
+      "Bild 3: Die Würmchen ruhen jetzt in einer Hülle. Wie heisst das Wort für «zur Puppe werden»?"]),
+    T(1, "Was schlüpft aus den Eiern der Ameise?", "die Larven", ["die Puppen", "die fertigen Ameisen", "die Königin"], "Sie sind weiss oder gelb und sehen aus wie kleine Würmer."),
+    T(1, "Was wird aus der Larve?", "die Puppe", ["das Ei", "die Raupe", "der Käfer"], "Sie ruht in einer Hülle und bewegt sich nicht mehr. Wie heisst diese Ruhezeit?"),
+    T(1, "Was schlüpft aus der Puppe?", "die junge Waldameise", ["die Larve", "das Ei", "ein Schmetterling"], "Die Verwandlung ist jetzt zu Ende. Das Tier hat sechs Beine."),
+    T(1, "Wer legt die Eier?", "die Königin", ["die Larve", "die Puppe", "der Specht"], "Sie ist die grösste Ameise im Haufen und trägt einen Namen wie im Märchen."),
+    T(2, "Was fehlt?  Ei → ? → Puppe → Ameise", "Larve", ["Raupe", "Königin", "Käfer"], "Sie schlüpft zuerst und sieht aus wie ein kleiner Wurm."),
     T(2, "Was fehlt?  Ei → Larve → ? → Ameise", "Puppe", ["Raupe", "Kobel", "Kitz"], "Hier ruht das Tier und verwandelt sich. Das Wort klingt wie ein Spielzeug."),
-    T(2, "Womit beginnt das Leben einer Ameise?", "mit dem Ei", ["mit der Puppe", "mit der Larve", "mit dem Ameisenhaufen"], "Es ist winzig, weiss und rund."),
-    T(3, "Wer legt die Eier im Ameisenhaufen?", "die Königin", ["die Larve", "die Arbeiterin", "die Puppe"], "Sie ist die grösste Ameise im Haufen und trägt einen Namen wie im Märchen."),
+    T(2, "Welche Farbe haben die Larven?", "weiss oder gelb", ["rot oder blau", "schwarz", "grün"], "Sie sind hell – wie Milch oder wie Butter."),
+    T(2, "Was machen die Larven nach wenigen Tagen?", "Sie verpuppen sich.", ["Sie legen Eier.", "Sie fliegen weg.", "Sie bauen einen Haufen."], "Sie ruhen in einer Hülle und verwandeln sich."),
+    T(2, "Wie viele Eier legt die Königin?", "sehr viele", ["nur eines", "genau zwei", "gar keine"], "In einem Ameisenhaufen wohnen Tausende. Woher kommen sie alle?"),
+    T(3, "Wann schlüpfen die jungen Waldameisen aus der Puppe?", "zwei Wochen später", ["zwei Jahre später", "am selben Tag", "nach einem Jahr"], "Es dauert etwa vierzehn Tage."),
     T(3, "Wie viele Beine hat eine Ameise?", "6", ["4", "8", "10"], "Die Ameise ist ein Insekt. Alle Insekten haben gleich viele Beine: drei auf jeder Seite.")
   ];
 
-  /* ---------- 6: Fakten über Waldbewohner ---------- */
+  /* ---------- 6: Fakten über Waldbewohner (Tierdomino) ---------- */
+  // Le 10 coppie del foglio Tierdomino: [nome, frase, aiuto, nomi da non proporre insieme (frase vera anche per loro)].
+  // La carta del gufo dice «Er ist ein nachtaktiver Vogel»; l'etichetta non si legge nella foto (Eule o Uhu).
+  var DOMINO = [
+    ["die Ameise", "Sie hat sechs Beine.", "Achte auf «Sie». Ein winziges Insekt, das mit vielen anderen in einem Haufen lebt.", ["der Borkenkäfer"]],
+    ["der Specht", "Er hämmert mit dem Schnabel.", "Man hört ihn im Wald: tock, tock, tock am Baumstamm.", []],
+    ["der Borkenkäfer", "Er legt seine Eier unter der Baumrinde ab.", "Ein winziges Krabbeltier mit hartem Panzer. Es frisst Gänge unter die Haut vom Baum.", ["die Ameise", "die Assel"]],
+    ["der Igel", "Er hat sehr viele Stacheln.", "Er rollt sich zu einer Kugel und hält Winterschlaf.", ["das Wildschwein"]],
+    ["die Erdkröte", "Sie hat viele Warzen.", "Achte auf «Sie». Das Tier sieht aus wie ein dicker brauner Frosch.", []],
+    ["der Fuchs", "Er lebt in einem Bau unter der Erde.", "Er hat rotes Fell und einen buschigen Schwanz.", []],
+    ["das Eichhörnchen", "Es versteckt Nüsse für den Winter.", "Achte auf «Es». Es klettert flink und hat einen buschigen Schwanz.", []],
+    ["die Eule (der Uhu)", "Er ist ein nachtaktiver Vogel.", "Nachtaktiv heisst: wach in der Nacht. Er hat grosse Augen und fliegt ganz leise.", []],
+    ["das Wildschwein", "Es sucht nach Nahrung in der Erde.", "Achte auf «Es». Es grunzt und wühlt mit der Schnauze.", ["der Igel", "die Assel"]],
+    ["die Assel", "Sie frisst Laub und totes Holz.", "Achte auf «Sie». Ein kleines graues Krabbeltier, das unter Steinen und alten Ästen lebt.", ["der Borkenkäfer", "das Wildschwein"]]
+  ];
+  function dominoOthers(d) { return DOMINO.filter(function (x) { return x !== d && d[3].indexOf(x[0]) < 0; }); }
+  function dominoQ(lv) {
+    return { lv: lv, f: function () {
+      var d = pick(DOMINO);
+      return { kind: "text", card: d[1], q: "Tierdomino: Welches Tier passt zu diesem Satz?", ans: d[0],
+               opts: [d[0]].concat(dominoOthers(d).map(function (x) { return x[0]; })), hint: d[2] };
+    } };
+  }
   var FAKTEN = [
-    T(1, "Wie heisst die Wohnung vom Fuchs?", "Bau", ["Nest", "Kobel", "Stall"], "Er gräbt sie unter der Erde. Das Wort ist ganz kurz."),
-    T(1, "Wie heisst das Nest vom Eichhörnchen?", "Kobel", ["Bau", "Stall", "Haufen"], "Es ist eine Kugel aus Zweigen, hoch oben im Baum. Das Wort beginnt mit K."),
-    T(1, "Welches Tier klopft Löcher in Bäume?", "der Specht", ["die Eule", "der Igel", "das Reh"], "Ein Vogel mit starkem Schnabel. Man hört ihn im Wald: tock, tock, tock."),
-    T(1, "Welches Tier hat Stacheln und rollt sich zu einer Kugel?", "der Igel", ["der Fuchs", "der Hase", "die Maus"], "Es ist klein, schnüffelt nachts durchs Laub und hält Winterschlaf."),
-    T(1, "Welches Tier jagt in der Nacht und kann den Kopf weit drehen?", "die Eule", ["der Specht", "das Eichhörnchen", "der Hirsch"], "Ein Vogel mit grossen Augen. Er fliegt ganz leise."),
-    T(2, "Welches Tier schläft am Tag kopfüber?", "die Fledermaus", ["die Eule", "der Igel", "der Dachs"], "Es kann fliegen, ist aber kein Vogel."),
-    T(2, "Welches Tier trägt ein Geweih?", "der Hirsch", ["der Fuchs", "das Wildschwein", "der Dachs"], "Es ist gross und stolz. Das Geweih wächst jedes Jahr neu."),
-    T(2, "Welches Tier wühlt mit der Schnauze im Waldboden?", "das Wildschwein", ["das Reh", "die Eule", "das Eichhörnchen"], "Es ist kräftig, hat borstiges Fell und grunzt."),
-    T(2, "Wie heissen die Jungen vom Wildschwein?", "Frischlinge", ["Kitze", "Welpen", "Küken"], "Sie haben helle Streifen. Das Wort beginnt wie «frisch»."),
-    T(2, "Wie heisst das Junge vom Reh?", "Kitz", ["Frischling", "Fohlen", "Kalb"], "Es hat weisse Flecken auf dem Rücken und liegt still im Gras. Das Wort ist kurz und beginnt mit K."),
-    T(2, "Was frisst das Eichhörnchen gern?", "Nüsse und Samen", ["Mäuse", "Gras", "Fische"], "Es versteckt sein Futter im Herbst als Vorrat."),
-    T(3, "Welches Tier hat ein schwarz-weiss gestreiftes Gesicht und lebt im Bau?", "der Dachs", ["der Fuchs", "der Igel", "der Hase"], "Es ist kräftig, hat kurze Beine und gräbt sehr gut. Es ist nachts unterwegs."),
+    dominoQ(1), dominoQ(1), dominoQ(2),
+    { lv: 2, f: function () {
+      var d = pick(DOMINO), name = d[0].replace(/^(der|die|das) /, "");
+      return { kind: "text", q: "Tierdomino: Welcher Satz passt zu: " + name + "?", ans: d[1],
+               opts: [d[1]].concat(dominoOthers(d).map(function (x) { return x[1]; })),
+               hint: "Stell dir das Tier vor: Wie sieht es aus? Wo lebt es? Was tut es den ganzen Tag?" };
+    } },
+    T(2, "Wo lebt der Fuchs?", "in einem Bau unter der Erde", ["in einem Nest im Baum", "unter der Baumrinde", "in einem Haufen aus Nadeln"], "Er gräbt sich seine Wohnung selbst."),
+    T(2, "Wo legt der Borkenkäfer seine Eier ab?", "unter der Baumrinde", ["in einem Bau unter der Erde", "in einem Nest", "im Wasser"], "Borke ist ein anderes Wort für die Haut vom Baum."),
+    T(2, "Was frisst die Assel?", "Laub und totes Holz", ["Nüsse", "Mäuse und Vögel", "Raupen"], "Sie räumt den Waldboden auf. Was liegt dort im Herbst herum?"),
+    T(2, "Was versteckt das Eichhörnchen für den Winter?", "Nüsse", ["Warzen", "Eier", "Blätter"], "Sie sind hart und braun und wachsen zum Beispiel am Haselstrauch."),
+    T(2, "Was bedeutet «nachtaktiv»?", "Das Tier ist in der Nacht wach.", ["Das Tier schläft in der Nacht.", "Das Tier ist ganz schwarz.", "Das Tier hält Winterschlaf."],
+      "Im Wort stecken zwei Teile. Der zweite Teil, «aktiv», heisst: unterwegs und munter."),
+    T(3, "Wie heisst das Nest vom Eichhörnchen?", "Kobel", ["Bau", "Stall", "Haufen"], "Es ist eine Kugel aus Zweigen, hoch oben im Baum. Das Wort beginnt mit K."),
+    T(3, "Welches Tier trägt ein Geweih?", "der Hirsch", ["der Fuchs", "das Wildschwein", "der Igel"], "Es ist gross und stolz. Das Geweih wächst jedes Jahr neu."),
     T(3, "Wo wohnen die Waldameisen?", "in einem Ameisenhaufen", ["in einem Kobel", "in einem Vogelnest", "in einer Baumhöhle"], "Sie tragen viele Nadeln und kleine Zweige zu einem Hügel zusammen."),
-    T(3, "Was frisst der Fuchs?", "Mäuse, Vögel und Beeren", ["nur Gras", "nur Nüsse", "Baumrinde"], "Er ist ein Jäger, aber er nascht auch gern etwas Süsses vom Strauch.")
+    T(3, "Welche zwei Tiere von deinem Blatt sind Vögel?", "Specht und Eule", ["Assel und Ameise", "Fuchs und Igel", "Erdkröte und Borkenkäfer"], "Wer hat Federn und einen Schnabel?")
   ];
 
   /* ---------- 7: Verhaltensregeln im Wald ---------- */
@@ -279,7 +335,8 @@
     ["🦡", "Dachs", "Schwarz-weiss gestreiftes Gesicht, kurze Beine."], ["🐇", "Hase", "Lange Ohren, hoppelt schnell davon."],
     ["🐌", "Schnecke", "Sie trägt ihr Haus auf dem Rücken."], ["🐛", "Raupe", "Sie frisst Blätter und wird später ein Schmetterling."],
     ["🕷️", "Spinne", "Acht Beine, baut ein Netz."], ["🐭", "Maus", "Klein, grau, mit langem dünnem Schwanz."],
-    ["🪱", "Regenwurm", "Lang, rosa, lebt in der Erde."], ["🐸", "Frosch", "Grün, hüpft und quakt."]
+    ["🪱", "Regenwurm", "Lang, rosa, lebt in der Erde."], ["🐸", "Erdkröte", "Braun, mit vielen Warzen."],
+    ["🪲", "Borkenkäfer", "Winzig, mit hartem Panzer, lebt unter der Rinde."], ["🦗", "Heuschrecke", "Grün, hüpft weit zwischen den Gräsern."]
   ];
   var FREMD = [["🐧", "Pinguin"], ["🦁", "Löwe"], ["🐬", "Delfin"], ["🐫", "Kamel"], ["🦓", "Zebra"], ["🐘", "Elefant"], ["🦈", "Hai"]];
   function others(a, n) { return ui.shuffle(ANIMALS.filter(function (x) { return x !== a; })).slice(0, n); }
