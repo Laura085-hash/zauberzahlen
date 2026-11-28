@@ -22,7 +22,9 @@
     together: "zusammen", reverse: "andersrum", halfTogether: "halb & zusammen",
     zehner: "neuer Zehner / Zehner anknabbern", tripel: "Zehner · Einer · beides", leicht: "leichte Aufgabe zuerst", w_frei: "Rechenweg",
     w_schritt: "Weg: Schritt für Schritt", w_stellen: "Weg: Zehner und Einer extra", w_rund: "Weg: runde Zahl, dann zurück",
-    w_tausch: "Weg: leichter machen", w_bild: "Weg: mit Bild", w_kopf: "Weg: im Kopf"
+    w_tausch: "Weg: leichter machen", w_bild: "Weg: mit Bild", w_kopf: "Weg: im Kopf",
+    blind: "nur hören, ohne Bild (wie Prüfung)", mean: "Bedeutung", pattern: "Schreibmuster", write: "schreiben", mix: "Reime · ed/d · tricky words",
+    blitz: "Blitzwort", satz: "Satz laut lesen", text: "Text laut lesen"
   };
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function dayOf(sec) { var d = new Date(sec * 1000); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
@@ -30,7 +32,7 @@
   function pct(c, t) { return t ? Math.round(c / t * 100) : 0; }
   function nameOf(id) { var g = MM.games[id] || {}; return (g.emoji ? g.emoji + " " : "") + MM.i18n.t(g.nameKey || id); }
   function topicLabel(k) { return TOPIC[k] || k; }
-  function isWordGame(id) { return id === "herbst" || id === "words" || id === "diktat"; }
+  function isWordGame(id) { return id === "herbst" || id === "words" || id === "diktat" || id === "winter" || id === "winterprobe"; }
   function wordOf(q) { return String(q || "").replace(/^(der|die|das) /, ""); }
 
   // riepilogo di un giorno (default: oggi)

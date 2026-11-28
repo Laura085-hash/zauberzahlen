@@ -555,3 +555,24 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .wald-chip { background: #fff; color: var(--ink); border-radius: 14px; padding: 6px 14px; font-weight: 700; font-size: 1.05rem;
   box-shadow: var(--shadow); max-width: 92vw; text-align: center; animation: pop .3s ease; }
 .wald-arrow { color: #fff; font-weight: 800; font-size: 1.1rem; line-height: 1; }
+
+/* ===== Winter-Wörter · Spelling Unit 11 · Lese-Training (Prüfungen 30.11., 3.12., 4.12.) ===== */
+.holder[hidden] { display: none; }
+.holder.winter-holder .choices { flex-direction: column; align-items: center; gap: 10px; }
+.holder.winter-holder .choice { font-size: 1.35rem; min-width: 220px; }
+.picword.big { font-size: 6rem; }
+.gram-card.pre { white-space: pre-line; }
+.blitz-word { background: #fff; color: var(--ink); border-radius: 20px; padding: 16px 26px; font-size: 2.2rem; font-weight: 800;
+  box-shadow: var(--shadow); min-width: 200px; min-height: 84px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.blitz-word.wait { background: rgba(255,255,255,0.3); }
+.blitz-word.gone { background: var(--gold-soft); color: var(--violet); }
+.read-title { color: #fff; font-weight: 800; font-size: 1.25rem; text-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+.read-card { background: #fff; color: var(--ink); border-radius: 18px; padding: 16px 18px; font-size: 1.55rem; font-weight: 700;
+  line-height: 1.55; max-width: min(94vw, 520px); box-shadow: var(--shadow); text-align: left; }
+.read-card.long { font-size: 1.3rem; line-height: 1.65; }
+.read-card[hidden], .read-info[hidden], .read-ask[hidden] { display: none; }
+.read-info { color: #fff; font-weight: 800; background: rgba(255,255,255,0.18); padding: 4px 14px; border-radius: 12px; }
+.read-ask { color: var(--violet-deep); background: var(--gold-soft); font-weight: 800; font-size: 1.25rem; padding: 8px 16px;
+  border-radius: 14px; text-align: center; max-width: 94vw; }
+.holder.lesen-holder .choices { flex-direction: column; align-items: center; gap: 10px; }
+.holder.lesen-holder .choice { font-size: 1.25rem; min-width: 230px; max-width: 92vw; white-space: normal; height: auto; min-height: 60px; padding: 8px 16px; }

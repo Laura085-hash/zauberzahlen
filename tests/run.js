@@ -106,7 +106,7 @@ function flush() {
  "js/games/tens.js", "js/games/hundred.js", "js/games/neighbours.js", "js/games/numberline.js", "js/games/patterns.js",
  "js/games/wall.js", "js/games/triangle.js",
  "js/games/plus100.js", "js/games/minus100.js", "js/games/complete.js", "js/games/always100.js", "js/games/double.js", "js/games/francs.js", "js/games/times.js", "js/games/compare.js",
- "js/games/diktat.js", "js/games/words.js", "js/games/diktatfull.js", "js/games/maps.js", "js/games/grammar.js", "js/games/herbst.js", "js/games/wege.js", "js/games/wald.js", "js/parent.js", "js/report.js", "js/app.js"
+ "js/games/diktat.js", "js/games/words.js", "js/games/diktatfull.js", "js/games/maps.js", "js/games/grammar.js", "js/games/herbst.js", "js/games/wege.js", "js/games/wald.js", "js/games/winter.js", "js/games/spell11.js", "js/games/lesen.js", "js/parent.js", "js/report.js", "js/app.js"
 ].forEach(function (f) { (new Function(fs.readFileSync(path.join(ROOT, f), "utf8")))(); });
 
 var spoken = [];
@@ -134,7 +134,8 @@ function lastGerman() { for (var i = spoken.length - 1; i >= 0; i--) if (spoken[
 var stats = { wrong: 0, rounds: 0, sessions: 0 };
 var LEVELS = { subitizing: 5, fives: 4, bonds: 4, addition: 5, subtraction: 5, tens: 5, hundred: 5, wall: 4, triangle: 4,
                patterns: 5, numberline: 5, neighbours: 4, plus100: 5, minus100: 5, complete: 5, always100: 5, double: 5, francs: 5, times: 5, compare: 5,
-               diktat: 5, words: 5, diktatfull: 5, maps: 5, grammar: 5, herbst: 5, wegeplus: 5, wegeminus: 5, wald: 5 };
+               diktat: 5, words: 5, diktatfull: 5, maps: 5, grammar: 5, herbst: 5, wegeplus: 5, wegeminus: 5, wald: 5,
+               winter: 5, winterprobe: 1, spell11: 5, lesen: 5 };
 var N_GAMES = Object.keys(LEVELS).length;
 
 function expectWrongFeedback(before, where) {
@@ -209,21 +210,31 @@ function drive(id, level) {
     var inp = appNode.querySelector(".typein");
     if (inp) {
       var check = appNode.querySelector(".check");
-      var S = lastGerman(); assert.ok(S, where + ": nessuna parola tedesca pronunciata");
+      var hasAnswer = lastRound && typeof lastRound.answer === "string";
+      var S = hasAnswer ? lastRound.answer : lastGerman(); assert.ok(S, where + ": nessuna parola tedesca pronunciata");
       var target = S;
-      var sent = appNode.querySelector(".sentence");
+      var sent = hasAnswer ? null : appNode.querySelector(".sentence");
       if (sent) {
         var spans = sent.children; var p0 = spans[0].textContent, rest = spans[2].textContent;
         target = S.slice(p0.length, S.length - rest.length);
         assert.ok(target && S.indexOf(target) >= 0, where + ": parola mancante non ricavabile");
       }
-      if (lastRound && typeof lastRound.answer === "string") target = lastRound.answer;   // Herbst-Wörter
+      if (hasAnswer) assert.ok(spoken.some(function (x) { return x.text.indexOf(target) >= 0; }), where + ": la parola da scrivere non viene pronunciata: " + target);
       // prima sbaglio apposta (minuscola / lettere sbagliate), poi scrivo giusto
       inp.value = target.toLowerCase() === target ? "xyz" : target.toLowerCase(); check.click();
       expectWrongFeedback(before, where);
       assert.ok(appNode.querySelector(".diff") || appNode.querySelector(".hint"), where + ": nessun feedback visivo sull'errore");
       inp.value = target; check.click();
       assert.ok(dotsDone() === before + 1 || appNode.querySelector(".reward") || timers.length, where + ": risposta giusta non accettata: " + target);
+      continue;
+    }
+    // 2a) Lese-Training: letto ad alta voce → «Fertig gelesen», poi arriva la domanda
+    var rd = appNode.querySelector(".read-done");
+    if (rd && !rd.hidden) {
+      assert.strictEqual(appNode.querySelectorAll(".choice").length, 0, where + ": domanda visibile prima di aver letto");
+      rd.click();
+      assert.ok(rd.hidden && appNode.querySelectorAll(".choice").length >= 3, where + ": dopo «Fertig gelesen» manca la domanda");
+      assert.ok(/\d+ Wörter in \d+ s · \d+\/min$/.test(lastRound.q), where + ": tempo di lettura non registrato: " + lastRound.q);
       continue;
     }
     // 3) costruzione (Kraft der 5 / Zehner legen)
@@ -336,6 +347,47 @@ function genChecks() {
         var vs = MM.herbst.variants(hw, 2);
         assert.ok(vs.length === 2 && vs[0] !== vs[1] && vs.indexOf(hw.w) < 0, "herbst variants " + hw.w + " " + vs);
       }
+      if (id === "winter" || id === "winterprobe") {
+        var ww = r.word;
+        assert.ok(ww && ww.pic && ww.syl.join("") === ww.w, id + " word " + (ww && ww.w));
+        if (id === "winter") assert.strictEqual(r.mode, MM.winter.PLAN[L][(i % 6) % MM.winter.PLAN[L].length], "winter mode order");
+        else assert.strictEqual(r.mode, "blind", "winterprobe mode");
+        ww.gaps.forEach(function (g) {
+          assert.strictEqual(ww.w.slice(g[0], g[0] + g[1]), g[2][0], "winter gap " + ww.w + " @" + g[0]);
+          assert.strictEqual(new Set(g[2]).size, g[2].length, "winter gap options unique " + ww.w);
+        });
+        if (r.mode === "gap") { assert.ok(ww.gaps.indexOf(r.gap) >= 0, "winter gap in word"); assert.strictEqual(r.answer, r.gap[2][0], "winter gap answer"); }
+        else assert.strictEqual(r.answer, ww.w, "winter answer");
+        var wv = MM.winter.variants(ww, 2);
+        assert.ok(wv.length === 2 && wv[0] !== wv[1] && wv.indexOf(ww.w) < 0, "winter variants " + ww.w + " " + wv);
+      }
+      if (id === "spell11") {
+        assert.strictEqual(r.topic, ["mean", "pattern", "spell", "write", "mix"][(i % 6) % 5], "spell11 topic order");
+        assert.ok(r.q && r.q.indexOf("{") < 0 && r.q.indexOf("undefined") < 0, "spell11 q " + r.q);
+        if (r.answer) {
+          assert.ok(r.word && r.answer === r.word.w && ["merk", "hear", "hearsent"].indexOf(r.kind) >= 0, "spell11 write " + r.kind);
+          assert.strictEqual(r.kind, L <= 2 ? "merk" : (L === 3 ? "hear" : "hearsent"), "spell11 write kind at L" + L);
+        } else {
+          assert.ok(r.opts.indexOf(r.ans) >= 0 && new Set(r.opts).size === r.opts.length, "spell11 options " + r.q + " " + r.opts);
+          assert.ok(r.n >= 3 && r.opts.length >= r.n, "spell11 n " + r.q + " " + r.opts);
+          assert.ok(r.hint && r.hint.length > 8, "spell11 hint " + r.q);
+          if (r.kind !== "gap") assert.ok(r.hint.toLowerCase().indexOf(String(r.ans).toLowerCase()) < 0, "spell11 hint reveals answer: " + r.ans + " / " + r.hint);
+          if (r.kind === "rhyme") assert.ok(r.opts.indexOf(r.cue) < 0, "spell11 rhyme cue among options " + r.cue);
+          if (r.topic === "spell") assert.ok(L <= 3 && r.kind === "choose", "spell11 choose only up to L3");
+        }
+      }
+      if (id === "lesen") {
+        assert.strictEqual(r.mode, MM.lesen.PLAN[L][(i % 6) % MM.lesen.PLAN[L].length], "lesen mode order");
+        assert.ok(r.opts.indexOf(r.ans) >= 0 && new Set(r.opts).size === r.opts.length && r.opts.length >= 3, "lesen options " + r.q + " " + r.opts);
+        if (r.mode === "blitz") assert.ok(r.ms >= 400 && r.ms <= 1600 && r.group.indexOf(r.word) >= 0, "lesen blitz");
+        else {
+          assert.ok(r.text.length > 20 && r.n >= 8 && r.ask && /\?$/.test(r.ask), "lesen read " + r.q);
+          var lowT = r.text.toLowerCase();   // almeno una parola della risposta sta nel testo
+          assert.ok(String(r.ans).toLowerCase().replace(/\.$/, "").split(" ").some(function (x) { return x.length >= 3 && lowT.indexOf(x.slice(0, 4)) >= 0; }),
+                    "lesen: la risposta non sta nel testo: " + r.ans + " / " + r.text);
+          assert.strictEqual(r.cover, L >= 4, "lesen cover");
+        }
+      }
       if (id === "wegeplus" || id === "wegeminus") {
         var P = id === "wegeplus", f = function (a, b) { return P ? a + b : a - b; };
         assert.strictEqual(r.kind, MM.wege.PLAN[(i % 6) % MM.wege.PLAN.length], "wege plan order");
@@ -434,10 +486,34 @@ function genChecks() {
   }
 }
 
+/* ---------- dati dei giochi nuovi ---------- */
+(function () {
+  var W = MM.winter.WORDS.map(function (w) { return w.w; });
+  assert.strictEqual(W.length, 29, "Winter: 29 Lernwörter"); assert.strictEqual(new Set(W).size, 29, "Winter: parole doppie");
+  assert.ok(W.indexOf("Punsch") >= 0 && W.indexOf("Punch") < 0, "Winter: Punsch (Korrektur der Wortliste)");
+  // un giro passa tutte le parole prima di ripeterne una
+  var seen = {}; for (var i = 0; i < 29; i++) seen[MM.games.winterprobe.makeRound(1, i).word.w] = 1;
+  assert.strictEqual(Object.keys(seen).length, 29, "Winter: il giro non passa tutte le parole");
+  var K = MM.spell11.WORDS;
+  assert.strictEqual(K.length, 16, "Spelling: 16 key words");
+  K.forEach(function (w) {
+    assert.strictEqual(w.w.slice(w.gap[0], w.gap[0] + w.gap[1]), w.opts[0], "spell11 pattern " + w.w);
+    assert.ok(new Set(w.opts).size === w.opts.length && w.opts.length >= 3, "spell11 opts " + w.w);
+    assert.ok(w.traps.length === 3 && w.traps.indexOf(w.w) < 0 && new Set(w.traps).size === 3, "spell11 traps " + w.w);
+    assert.ok(w.clue.toLowerCase().indexOf(w.w.toLowerCase()) < 0, "spell11 clue contains the word " + w.w);
+    assert.ok(w.sent.indexOf("___") >= 0 && w.sent.toLowerCase().indexOf(w.w.toLowerCase()) < 0, "spell11 sentence " + w.w);
+    Object.keys(MM.spell11.FAM_HINT).forEach(function (f) { assert.ok(MM.spell11.FAM_HINT[f].toLowerCase().indexOf(w.w.toLowerCase()) < 0, "spell11 family hint contains key word " + w.w); });
+  });
+  MM.spell11.RHYMES.forEach(function (p) { assert.ok(K.some(function (w) { return w.w === p[1]; }), "spell11 rhyme target " + p[1]); });
+  MM.lesen.SENTENCES.forEach(function (x) { assert.ok(x.s && x.q && x.a && x.x.length === 2 && x.x.indexOf(x.a) < 0, "lesen sentence " + x.s); });
+  MM.lesen.TEXTS.forEach(function (x) { assert.ok(x.qs.length === 3 && x.s.split(" ").length >= 30 && x.s.split(" ").length <= 50, "lesen text " + x.title + " " + x.s.split(" ").length); });
+  MM.lesen.BLITZ.forEach(function (g) { assert.ok(g.length === 4 && new Set(g).size === 4, "lesen blitz group " + g); });
+})();
+
 /* ---------- esegui ---------- */
 var t0 = Date.now();
 assert.strictEqual(appNode.querySelectorAll(".game-card").length, N_GAMES, N_GAMES + " carte in home");
-assert.strictEqual(appNode.querySelectorAll(".section-label").length, 9, "9 sezioni in home");
+assert.strictEqual(appNode.querySelectorAll(".section-label").length, 12, "12 sezioni in home");
 // il tutor: carta in home (non è un gioco) e bottone dentro l'esercizio, che apre Stella SOPRA il gioco
 assert.strictEqual(appNode.querySelectorAll(".stella-card").length, 1, "carta Frag Stella in home");
 (function () {
