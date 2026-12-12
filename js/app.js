@@ -15,6 +15,7 @@
     { key: "secWinter", ids: ["winter", "winterprobe"], until: "2026-11-30" },   // Wörterprüfung «Winter» (29 Wörter)
     { key: "secSpell11", ids: ["spell11"], until: "2026-12-03" },   // spelling quiz Unit 11 "or ore aw au" (Mrs Wennek)
     { key: "secLesen",  ids: ["lesen"], until: "2026-12-04" },   // Leseprüfung Deutsch
+    { key: "secNomen",  ids: ["nomen", "nomenprobe"], until: "2026-12-14" },   // Deutschprüfung «Nomen» (Herr Beric, zählt 60 %)
     { key: "sec20",   ids: ["subitizing", "fives", "bonds", "addition", "subtraction"] },
     { key: "sec100",  ids: ["tens", "hundred", "neighbours", "numberline", "patterns", "wall", "triangle"] },
     { key: "secCalc", ids: ["plus100", "minus100", "complete", "always100", "double", "francs", "times", "compare"] },
@@ -286,7 +287,8 @@
   // e Joy ci torna con un tocco. Stella riceve l'esercizio in corso (window.MM_STELLA_TASK); a Joy non viene
   // mostrato, perché in certi giochi è la soluzione stessa (la parola da scrivere).
   var STELLA_SUBJECT = { diktat: "deutsch", words: "deutsch", diktatfull: "deutsch", herbst: "deutsch", grammar: "other", maps: "other", wald: "other",
-                         winter: "deutsch", winterprobe: "deutsch", lesen: "deutsch", spell11: "spell" };
+                         winter: "deutsch", winterprobe: "deutsch", lesen: "deutsch", spell11: "spell",
+                         nomen: "deutsch", nomenprobe: "deutsch" };
   function openStella(task) {
     MM.audio.stop();
     window.MM_STELLA_TASK = task;
