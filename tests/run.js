@@ -226,6 +226,9 @@ function drive(id, level) {
       inp.value = target.toLowerCase() === target ? "xyz" : target.toLowerCase(); check.click();
       expectWrongFeedback(before, where);
       assert.ok(appNode.querySelector(".diff") || appNode.querySelector(".hint"), where + ": nessun feedback visivo sull'errore");
+      // Nomen, compito con due immagini: dopo l'errore compaiono le due parole (non la soluzione)
+      if (lastRound.reveal) assert.ok(appNode.querySelector(".nm-plus").textContent.indexOf(lastRound.reveal[0][1]) >= 0 &&
+                                      appNode.querySelector(".nm-plus").textContent.indexOf(lastRound.answer) < 0, where + ": parole delle immagini non mostrate dopo l'errore");
       inp.value = target; check.click();
       assert.ok(dotsDone() === before + 1 || appNode.querySelector(".reward") || timers.length, where + ": risposta giusta non accettata: " + target);
       continue;
@@ -633,6 +636,7 @@ function genChecks() {
         if (s) assert.ok(String(s).indexOf(r.answer) < 0, where + "la soluzione è già sullo schermo: " + s);
       });
       if (r.card && (r.topic !== "gross" || r.isNoun)) assert.ok(r.card !== r.answer, where + "card = answer");
+      if (r.reveal) assert.ok(r.parts.every(function (x) { return x[1] === ""; }) && r.reveal.every(function (x) { return x[0] && x[1] && BY[x[1]]; }) && L >= 3, where + "Bilder-Aufgabe");
     } else assert.ok(r.opts, where + "né scelte né scrittura");
   }
   var kinds = {};
@@ -651,6 +655,8 @@ function genChecks() {
     assert.ok(kinds["1" + tp + "Ctext"] && !kinds["1" + tp + "Ttype"], "nomen L1 " + tp + ": si sceglie");
     assert.ok(kinds["4" + tp + "Ttype"], "nomen L4 " + tp + ": si scrive");
   });
+  assert.strictEqual(N.COMP.filter(function (c) { return c.bild; }).length, 12, "nomen: 12 Bilder-Komposita");
+  ["Eisen", "Jagd", "Stich", "Käfig", "Kocher", "Tier", "Eis", "Auto", "Wasser", "Wespe", "Erdbeere"].forEach(function (w) { assert.ok(!BY[w].noBeg, "nomen: Begleiter von " + w + " wird gefragt"); });
   assert.ok(kinds["3zus2Ttext"] && kinds["4zus2Ttype"] && kinds["1findenCmark"] && kinds["5finden2Cmark"], "nomen: forme attese " + Object.keys(kinds).length);
 })();
 

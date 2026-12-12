@@ -28,7 +28,8 @@
 
   /* ---------- die Nomen von den Blättern ----------
      [Nomen, Begleiter, Mehrzahl (null = nicht üben), Art der Mehrzahl, Bild, was (P Person · T Tier · G Gegenstand · O Ort · A nicht berührbar), Extras]
-     Extras: c = Kern (Blatt «Nomen Begleiter») · x = nicht bei «Begleiter» fragen · h = erst ab Stufe 4 */
+     Extras: c = Kern (Blatt «Nomen Begleiter») · x = nicht bei «Begleiter» fragen · h = erst ab Stufe 4 ·
+             p = das Bild passt schlecht: beim Begleiter ohne Bild fragen (Blatt «Zusammengesetzte Nomen»: jedes Nomen mit Artikel) */
   var RAW = [
     ["Katze", "die", "Katzen", "n", "🐱", "T", "c"], ["Wald", "der", "Wälder", "er", "🌲", "O", "c"],
     ["Computer", "der", "Computer", "same", "💻", "G", "c"], ["Jacke", "die", "Jacken", "n", "🧥", "G", "c"],
@@ -59,14 +60,14 @@
     ["Junge", "der", null, "", "👦", "P", ""], ["Milch", "die", null, "", "🥛", "", ""],
     // Blätter «Zusammengesetzte Nomen»
     ["Kuchen", "der", "Kuchen", "same", "🍰", "", ""], ["Kartoffel", "die", "Kartoffeln", "n", "🥔", "", ""],
-    ["Ball", "der", "Bälle", "ue", "⚽", "G", ""], ["Stich", "der", null, "", "💢", "", "x"],
+    ["Ball", "der", "Bälle", "ue", "⚽", "G", ""], ["Stich", "der", null, "", "💢", "", "p"],
     ["Wespe", "die", "Wespen", "n", "🐝", "T", ""], ["Erdbeere", "die", "Erdbeeren", "n", "🍓", "", ""],
-    ["Jagd", "die", null, "", "🏹", "", "x"], ["Nagel", "der", "Nägel", "u", "🔨", "", ""],
+    ["Jagd", "die", null, "", "🏹", "", "p"], ["Nagel", "der", "Nägel", "u", "🔨", "", ""],
     ["Fuss", "der", "Füsse", "ue", "🦶", "", ""], ["Eis", "das", null, "", "🍦", "", ""],
-    ["Eisen", "das", null, "", "⚙️", "", "x"], ["Apfel", "der", "Äpfel", "u", "🍎", "", ""],
+    ["Eisen", "das", null, "", "⚙️", "", "p"], ["Apfel", "der", "Äpfel", "u", "🍎", "", ""],
     ["Tier", "das", "Tiere", "e", "🐾", "", ""], ["Finger", "der", "Finger", "same", "☝️", "", ""],
     ["Fahrer", "der", "Fahrer", "same", "🧑‍✈️", "P", ""], ["Vogel", "der", "Vögel", "u", "🐦", "T", ""],
-    ["Käfig", "der", "Käfige", "e", "🪤", "", "x"], ["Kocher", "der", null, "", "♨️", "", "x"],
+    ["Käfig", "der", null, "", "🪤", "", "p"], ["Kocher", "der", null, "", "♨️", "", "p"],
     ["Salat", "der", "Salate", "e", "🥗", "", ""], ["Regen", "der", null, "", "🌧️", "", ""],
     ["Wolke", "die", "Wolken", "n", "☁️", "", ""], ["Löwe", "der", "Löwen", "n", "🦁", "T", ""],
     ["Zahn", "der", "Zähne", "ue", "🦷", "", ""], ["Arzt", "der", "Ärzte", "ue", "👨‍⚕️", "P", ""],
@@ -84,7 +85,7 @@
     ["Idee", "die", "Ideen", "n", "💡", "A", "h"], ["Zeit", "die", null, "", "⏰", "A", "h"]
   ];
   var NOUNS = RAW.map(function (r) {
-    return { w: r[0], art: r[1], pl: r[2], pt: r[3], pic: r[4], kind: r[5], core: r[6].indexOf("c") >= 0, noBeg: r[6].indexOf("x") >= 0, hard: r[6].indexOf("h") >= 0 };
+    return { w: r[0], art: r[1], pl: r[2], pt: r[3], pic: r[4], kind: r[5], core: r[6].indexOf("c") >= 0, noBeg: r[6].indexOf("x") >= 0, hard: r[6].indexOf("h") >= 0, noPic: r[6].indexOf("p") >= 0 };
   });
   var BY = {}; NOUNS.forEach(function (n) { BY[n.w] = n; });
   // nur in der Mehrzahl auf den Blättern: «die Schuhe», «die Ferien», «die Schlittschuhe»
@@ -137,6 +138,8 @@
   function allSentences() { return S1.concat(S2, S3, S4).map(function (s) { return plain(parse(s)); }); }
 
   /* ---------- zusammengesetzte Nomen: [1. Nomen, 2. Nomen, neues Nomen, falsche Partner, Stufe] ---------- */
+  // Blatt «Zusammengesetzte Nomen» mit den Bildern: dort stehen nur zwei Bilder, keine Wörter
+  var BILD = ["Apfelbaum", "Regenwolke", "Löwenzahn", "Arztkoffer", "Fussball", "Eiswürfel", "Fingerhut", "Sonnenhut", "Hundekorb", "Brotmesser", "Tomatensalat", "Vogelhaus"];
   var COMP = [
     ["Fuss", "Ball", "Fussball", ["Kocher", "Käfig"], 1], ["Eisen", "Bahn", "Eisenbahn", ["Salat", "Kuchen"], 1],
     ["Tier", "Park", "Tierpark", ["Kocher", "Stich"], 1], ["Apfel", "Eis", "Apfeleis", ["Fahrer", "Nagel"], 1],
@@ -155,7 +158,7 @@
   ].map(function (c) {
     var a = BY[c[0]], b = BY[c[1]];
     return { a: c[0], b: c[1], w: c[2], x: c[3], lv: c[4], art: b.art, artA: a.art, artB: b.art, pa: a.pic, pb: b.pic,
-             fuge: low(c[2]) !== low(c[0] + c[1]) };
+             fuge: low(c[2]) !== low(c[0] + c[1]), bild: BILD.indexOf(c[2]) >= 0 };
   });
 
   /* ---------- Gruppen vom Blatt «Nomen / Namenswörter» ---------- */
@@ -454,11 +457,11 @@
   function begRound(level) {
     var n = pickFresh(begPool(level), "beg", begKey), hint = artHint(n);
     if (level <= 2) {
-      return { kind: "text", word: begKey(n), prompt: "Welcher Begleiter passt?", pic: n.pic, card: "___ " + n.w, cardBig: true,
+      return { kind: "text", word: begKey(n), prompt: "Welcher Begleiter passt?", pic: n.noPic ? null : n.pic, card: "___ " + n.w, cardBig: true,
                q: "Begleiter: " + n.w, ans: n.art, opts: ARTS, n: 3, hint: hint, done: "✓ " + n.art + " " + n.w };
     }
-    var blind = level >= 4 && canSay(n.w);   // nur Bild und Stimme, wie auf dem Blatt mit den Bildern
-    return { kind: "type", word: begKey(n), silent: true, pic: n.pic, bigPic: blind, card: blind ? null : low(n.w), cardBig: true, say: blind ? n.w : null,
+    var blind = level >= 4 && !n.noPic && canSay(n.w);   // nur Bild und Stimme, wie auf dem Blatt mit den Bildern
+    return { kind: "type", word: begKey(n), silent: true, pic: n.noPic ? null : n.pic, bigPic: blind, card: blind ? null : low(n.w), cardBig: true, say: blind ? n.w : null,
              prompt: blind ? "Schreibe das Nomen mit dem Begleiter auf." : "Schreibe das Nomen richtig auf – mit dem Begleiter davor.",
              q: "Begleiter schreiben: " + n.w, answer: n.art + " " + n.w,
              check: function (typed) { return checkArtThen(typed, n.art, hint, function (rest) { return checkNoun(rest, n.w); }); } };
@@ -515,6 +518,11 @@
                ans: c.b, opts: [c.b].concat(c.x), n: 3,
                hint: "Probier jedes Wort aus und sprich es laut zusammen: «" + c.a + "…». Welches Wort gibt es wirklich?", done: "✓ " + c.art + " " + c.w };
     }
+    if (level >= 3 && c.bild && Math.random() < 0.5) {   // wie auf dem Blatt mit den Bildern: nur zwei Bilder; die Wörter kommen erst nach einem Fehler dazu
+      return { kind: "type", silent: true, prompt: "Was siehst du auf den zwei Bildern? Setze die zwei Nomen zusammen und schreibe das neue Nomen.",
+               parts: [[c.pa, ""], [c.pb, ""]], reveal: [[c.pa, c.a], [c.pb, c.b]], q: "Bilder zusammensetzen: " + c.a + " + " + c.b,
+               answer: c.w, check: function (typed) { return checkCompound(typed.trim(), c); } };
+    }
     return { kind: "type", silent: true, prompt: "Setze die zwei Nomen zusammen. Schreibe das neue Nomen.", parts: [[c.pa, c.a], [c.pb, c.b]],
              q: "Zusammensetzen: " + c.a + " + " + c.b, answer: c.w, check: function (typed) { return checkCompound(typed.trim(), c); } };
   }
@@ -522,9 +530,10 @@
     var pool = compPool(Math.max(level, 2));
     if (level <= 3) pool = pool.filter(function (c) { return c.artA !== c.art; });   // nur wo die Regel etwas entscheidet
     var c = pickFresh(pool, "zus2"), parts = [[c.pa, c.artA + " " + c.a], [c.pb, c.artB + " " + c.b]];
-    if (level >= 4) {
-      return { kind: "type", silent: true, prompt: "Schreibe das neue Nomen mit dem Begleiter auf.", parts: parts, q: "Mit Begleiter: " + c.a + " + " + c.b,
-               answer: c.art + " " + c.w, check: function (typed) { return checkArtThen(typed, c.art, COMP_ART_HINT, function (rest) { return checkCompound(rest, c); }); } };
+    if (level >= 4) {   // wie auf dem Blatt: die Begleiter der zwei Nomen stehen nicht da, sie muss sie selber wissen
+      var hintArt = COMP_ART_HINT + " Welcher Begleiter gehört zu «" + c.b + "»? Sprich es laut mit der, die und das.";
+      return { kind: "type", silent: true, prompt: "Schreibe das neue Nomen mit dem Begleiter auf.", parts: [[c.pa, c.a], [c.pb, c.b]], q: "Mit Begleiter: " + c.a + " + " + c.b,
+               answer: c.art + " " + c.w, check: function (typed) { return checkArtThen(typed, c.art, hintArt, function (rest) { return checkCompound(rest, c); }); } };
     }
     var r = { kind: "text", prompt: "Welcher Begleiter gehört zum neuen Nomen?", parts: parts, card: "___ " + c.w, q: "Begleiter: " + c.w,
               ans: c.art, opts: ARTS, n: 3, hint: COMP_ART_HINT, done: "✓ " + c.art + " " + c.w };
@@ -554,8 +563,8 @@
   }
 
   /* ---------- Anzeige ---------- */
-  function partsRow(parts) {
-    var row = ui.el("div", { class: "nm-plus" });
+  function partsRow(parts, big) {
+    var row = ui.el("div", { class: "nm-plus" + (big ? " big" : "") });
     parts.forEach(function (p, i) {
       if (i) row.appendChild(ui.el("span", { class: "nm-op" }, ["+"]));
       row.appendChild(ui.el("div", { class: "nm-chip" }, [ui.el("span", { class: "e" }, [p[0]]), p[1]]));
@@ -567,8 +576,10 @@
     return { onWrong: function () { if (api.attempts === 1) MM.storage.recordWord(r.word, false); },
              onOk: function () { if (api.attempts === 0) MM.storage.recordWord(r.word, true); } };
   }
-  function typedStep(mount, r, api) {
-    var tb = D.typeBox(mount, api, r.check, false, true, statHooks(r, api));
+  function typedStep(mount, r, api, onWrong) {
+    var h = statHooks(r, api);
+    if (onWrong) { var prev = h.onWrong; h.onWrong = function (res) { if (prev) prev(res); onWrong(res); }; }
+    var tb = D.typeBox(mount, api, r.check, false, true, h);
     mount.appendChild(tb.button);
   }
   var MARK_HINT = {
@@ -629,12 +640,20 @@
     } else api.prompt(r.prompt);
 
     if (r.pic) mount.appendChild(ui.el("div", { class: "picword" + (r.bigPic ? " big" : "") }, [r.pic]));
-    if (r.parts) mount.appendChild(partsRow(r.parts));
+    var row = null;
+    if (r.parts) { row = partsRow(r.parts, !!r.reveal); mount.appendChild(row); }
     if (r.card) mount.appendChild(ui.el("div", { class: "gram-card" + (r.pre ? " pre nm-pre" : (r.cardBig ? " big" : "")) }, [r.card]));
     if (r.say) { D.say(r.say, 0.85, true); mount.appendChild(D.listenBtn(r.say)); }
 
     if (r.kind === "mark") { markStep(mount, r, api); return; }
-    if (!r.opts) { typedStep(mount, r, api); return; }
+    if (!r.opts) {
+      // Bilder-Aufgabe: nach dem ersten Fehler stehen die zwei Wörter unter den Bildern (das ist noch nicht die Lösung)
+      typedStep(mount, r, api, r.reveal ? function () {
+        var full = partsRow(r.reveal, true);
+        ui.clear(row); while (full.firstChild) row.appendChild(full.firstChild);
+      } : null);
+      return;
+    }
 
     var holder = ui.el("div", { class: "holder words gram-holder nm-holder" });
     mount.appendChild(holder);

@@ -160,6 +160,7 @@ window.MM.voiceClips = {
  "de|n|Was kann ein Nomen sein?": "assets/voice/de_n_was_kann_ein_nomen_sein_c74323.mp3",
  "de|n|Was macht Sara am Vormittag?": "assets/voice/de_n_was_macht_sara_am_vormittag_d7d041.mp3",
  "de|n|Was passiert zuerst?": "assets/voice/de_n_was_passiert_zuerst_1ac86f.mp3",
+ "de|n|Was siehst du auf den zwei Bildern? Setze die zwei Nomen zusammen und schreibe das neue Nomen.": "assets/voice/de_n_was_siehst_du_auf_den_zwei_b_36be7a.mp3",
  "de|n|Was trinkt die Familie?": "assets/voice/de_n_was_trinkt_die_familie_ccda22.mp3",
  "de|n|Weihnachten": "assets/voice/de_n_weihnachten_f02df5.mp3",
  "de|n|Welche Wörter sind Begleiter?": "assets/voice/de_n_welche_worter_sind_begleiter_75daab.mp3",
